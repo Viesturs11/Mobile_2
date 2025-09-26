@@ -1,59 +1,57 @@
 package com.example.test1
 
+import android.content.Intent
 import android.os.Bundle
-import com.google.android.material.snackbar.Snackbar
+import android.widget.Button
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.navigation.findNavController
-import androidx.navigation.ui.AppBarConfiguration
-import androidx.navigation.ui.navigateUp
-import androidx.navigation.ui.setupActionBarWithNavController
-import android.view.Menu
-import android.view.MenuItem
-import com.example.test1.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var appBarConfiguration: AppBarConfiguration
-    private lateinit var binding: ActivityMainBinding
+    private val members = arrayOf("Viesturs Karlivans", "Andris Edgars Artejevs", "Ligija Liva Vitolina", "Alberts Plucis")
+    private val checkedMembers = BooleanArray(members.size)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
 
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        val btnGoSecond = findViewById<Button>(R.id.btnGoSecond)
+        val btnDialog = findViewById<Button>(R.id.btnDialog)
 
-        setSupportActionBar(binding.toolbar)
+        // Poga uz 2. aktivitāti
+        btnGoSecond.setOnClickListener {
+            val intent = Intent(this, SecondActivity::class.java)
+            startActivity(intent)
+        }
 
-        val navController = findNavController(R.id.nav_host_fragment_content_main)
-        appBarConfiguration = AppBarConfiguration(navController.graph)
-        setupActionBarWithNavController(navController, appBarConfiguration)
-
-        binding.fab.setOnClickListener { view ->
-            Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
-                .setAction("Action", null)
-                .setAnchorView(R.id.fab).show()
+        // Dialog poga
+        btnDialog.setOnClickListener {
+            showDialog()
         }
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        // Inflate the menu; this adds items to the action bar if it is present.
-        menuInflater.inflate(R.menu.menu_main, menu)
-        return true
-    }
+    private fun showDialog() {
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle("123 Group's Dialog") // Nomaini 123 uz savu grupas nr
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        // Handle action bar item clicks here. The action bar will
-        // automatically handle clicks on the Home/Up button, so long
-        // as you specify a parent activity in AndroidManifest.xml.
-        return when (item.itemId) {
-            R.id.action_settings -> true
-            else -> super.onOptionsItemSelected(item)
+        builder.setMultiChoiceItems(members, checkedMembers) { _, which, isChecked ->
+            if (isChecked) {
+                Toast.makeText(this, "${members[which]} checked", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "${members[which]} unchecked", Toast.LENGTH_SHORT).show()
+            }
         }
-    }
 
-    override fun onSupportNavigateUp(): Boolean {
-        val navController = findNavController(R.id.nav_host_fragment_content_main)
-        return navController.navigateUp(appBarConfiguration)
-                || super.onSupportNavigateUp()
+        builder.setPositiveButton("OK") { _, _ ->
+            Toast.makeText(this, "You clicked OK", Toast.LENGTH_SHORT).show()
+        }
+
+        builder.setNegativeButton("Close") { dialog, _ ->
+            Toast.makeText(this, "You closed dialog", Toast.LENGTH_SHORT).show()
+            dialog.dismiss()
+        }
+
+        builder.create().show()
     }
 }
